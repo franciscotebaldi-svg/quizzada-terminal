@@ -24,8 +24,8 @@ Future<void> main() async {
   final respostaLento = stdin.readLineSync()?.trim().toLowerCase() ?? '';
   final usarLento = respostaLento == 's' || respostaLento == 'sim';
   final QuizService servico = usarLento
-      ? FakeLentoQuizService(falhasAntesDeResponder: 1)
-      : FakeQuizService(falhasAntesDeResponder: 1);
+      ? FakeLentoQuizService(falhasAntesDeResponder: 5)
+      : FakeQuizService(falhasAntesDeResponder: 5);
 
   final jogadorAtual = Jogador(nome, ehJogadorAtual: true);
   final jogadores = <Jogador>[jogadorAtual];
