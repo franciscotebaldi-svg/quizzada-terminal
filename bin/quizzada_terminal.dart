@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
 import 'package:quizzada_terminal/data/fake_quiz_service.dart';
 import 'package:quizzada_terminal/data/quiz_service.dart';
 import 'package:quizzada_terminal/dificuldade.dart';
@@ -19,11 +20,16 @@ Future<void> main() async {
       nome = entrada;
     }
   }
+  stdout.write('Usar servidor lento? (s/n): ');
+  final respostaLento = stdin.readLineSync()?.trim().toLowerCase() ?? '';
+  final usarLento = respostaLento == 's' || respostaLento == 'sim';
+  final QuizService servico = usarLento
+      ? FakeLentoQuizService(falhasAntesDeResponder: 1)
+      : FakeQuizService(falhasAntesDeResponder: 1);
 
   final jogadorAtual = Jogador(nome, ehJogadorAtual: true);
   final jogadores = <Jogador>[jogadorAtual];
 
-  final QuizService servico = FakeQuizService(falhasAntesDeResponder: 1);
 
   print('\nSala aberta. Esperando os outros jogadores...');
   var totalNaSala = 1;
