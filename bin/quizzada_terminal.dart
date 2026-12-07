@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
 import 'package:quizzada_terminal/data/fake_quiz_service.dart';
 import 'package:quizzada_terminal/data/quiz_service.dart';
 import 'package:quizzada_terminal/dificuldade.dart';
@@ -127,10 +126,7 @@ Future<void> main() async {
 
   partida.iniciar();
 
-  final ranking = <Jogador>[
-    jogadorAtual,
-    ...jogadoresRanking,
-  ];
+  final ranking = <Jogador>[jogadorAtual, ...jogadoresRanking];
 
   ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
 

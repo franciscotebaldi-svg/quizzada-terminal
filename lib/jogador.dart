@@ -4,10 +4,7 @@ class Jogador {
   int acertos = 0;
   final bool ehJogadorAtual;
 
-  Jogador(
-    this.nome, {
-    this.ehJogadorAtual = false,
-  });
+  Jogador(this.nome, {this.ehJogadorAtual = false});
 
   factory Jogador.fromMap(Map<String, dynamic> mapa) {
     final jogador = Jogador(

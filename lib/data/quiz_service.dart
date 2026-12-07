@@ -12,9 +12,7 @@ abstract class QuizService {
 class ServidorIndisponivelException implements Exception {
   final String mensagem;
 
-  ServidorIndisponivelException([
-    this.mensagem = 'O servidor não respondeu.',
-  ]);
+  ServidorIndisponivelException([this.mensagem = 'O servidor não respondeu.']);
 
   @override
   String toString() => mensagem;

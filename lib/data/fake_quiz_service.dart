@@ -12,36 +12,31 @@ class FakeQuizService implements QuizService {
 
   static final List<Map<String, dynamic>> _perguntasBase = [
     {
-      'texto':
-          'Qual palavra-chave cria uma variável que só pode receber valor uma única vez?',
+      'texto': 'Qual palavra-chave cria uma variável que só pode receber valor uma única vez?',
       'alternativas': ['var', 'final', 'dynamic', 'late'],
       'respostaCorreta': 1,
       'dificuldade': 'facil',
     },
     {
-      'texto':
-          'Qual tipo de dado usamos em Dart para guardar números sem casas decimais?',
+      'texto': 'Qual tipo de dado usamos em Dart para guardar números sem casas decimais?',
       'alternativas': ['double', 'num', 'int', 'String'],
       'respostaCorreta': 2,
       'dificuldade': 'facil',
     },
     {
-      'texto':
-          'Qual operador fornece um valor padrão caso a expressão à esquerda seja null?',
+      'texto': 'Qual operador fornece um valor padrão caso a expressão à esquerda seja null?',
       'alternativas': ['?.', '??', '==', '&&'],
       'respostaCorreta': 1,
       'dificuldade': 'media',
     },
     {
-      'texto':
-          'Qual método reduz uma lista a um único valor acumulando cada elemento?',
+      'texto': 'Qual método reduz uma lista a um único valor acumulando cada elemento?',
       'alternativas': ['map', 'where', 'forEach', 'fold'],
       'respostaCorreta': 3,
       'dificuldade': 'media',
     },
     {
-      'texto':
-          'Qual estrutura de decisão garante que todos os casos de um enum sejam cobertos?',
+      'texto': 'Qual estrutura de decisão garante que todos os casos de um enum sejam cobertos?',
       'alternativas': ['if', 'while', 'switch', 'for'],
       'respostaCorreta': 2,
       'dificuldade': 'dificil',
@@ -63,17 +58,13 @@ class FakeQuizService implements QuizService {
       throw ServidorIndisponivelException('O servidor não respondeu.');
     }
 
-    return _perguntasBase
-        .map((mapa) => Pergunta.fromMap(mapa))
-        .toList();
+    return _perguntasBase.map((mapa) => Pergunta.fromMap(mapa)).toList();
   }
 
   @override
   Future<List<Jogador>> buscarRanking() async {
     await Future<void>.delayed(const Duration(seconds: 3));
-    return _rankingBase
-        .map((mapa) => Jogador.fromMap(mapa))
-        .toList();
+    return _rankingBase.map((mapa) => Jogador.fromMap(mapa)).toList();
   }
 
   @override
