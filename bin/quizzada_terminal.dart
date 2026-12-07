@@ -1,79 +1,79 @@
 import 'dart:io';
 
+import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
+import 'package:quizzada_terminal/data/fake_quiz_service.dart';
+import 'package:quizzada_terminal/data/quiz_service.dart';
 import 'package:quizzada_terminal/dificuldade.dart';
 import 'package:quizzada_terminal/jogador.dart';
 import 'package:quizzada_terminal/partida.dart';
 import 'package:quizzada_terminal/pergunta.dart';
 import 'package:quizzada_terminal/placar.dart';
 
-void main() {
-  final dadosPerguntas = [
-    {
-      'texto': 'Qual palavra-chave cria uma variável que só pode receber valor uma única vez?',
-      'alternativas': ['var', 'final', 'dynamic', 'late'],
-      'respostaCorreta': 1,
-      'dificuldade': 'facil',
-    },
-    {
-      'texto': 'Qual tipo de dado usamos em Dart para guardar números sem casas decimais?',
-      'alternativas': ['double', 'num', 'int', 'String'],
-      'respostaCorreta': 2,
-      'dificuldade': 'facil',
-    },
-    {
-      'texto': 'Qual operador fornece um valor padrão caso a expressão à esquerda seja null?',
-      'alternativas': ['?.', '??', '==', '&&'],
-      'respostaCorreta': 1,
-      'dificuldade': 'media',
-    },
-    {
-      'texto': 'Qual método reduz uma lista a um único valor acumulando cada elemento?',
-      'alternativas': ['map', 'where', 'forEach', 'fold'],
-      'respostaCorreta': 3,
-      'dificuldade': 'media',
-    },
-    {
-      'texto': 'Qual estrutura de decisão garante que todos os casos de um enum sejam cobertos?',
-      'alternativas': ['if', 'while', 'switch', 'for'],
-      'respostaCorreta': 2,
-      'dificuldade': 'dificil',
-    },
-  ];
-
-  final todasPerguntas = dadosPerguntas
-      .map((mapa) => Pergunta.fromMap(mapa))
-      .toList();
-
-  // 1. Quantidade e cadastro de vários jogadores
-  int qtdJogadores = 0;
-  while (qtdJogadores < 1) {
-    stdout.write('Quantos jogadores vão participar? ');
+Future<void> main() async {
+  String nome = '';
+  while (nome.isEmpty) {
+    stdout.write('Seu nome: ');
     final entrada = stdin.readLineSync()?.trim() ?? '';
-    final numero = int.tryParse(entrada);
-
-    if (numero == null || numero < 1) {
-      print('Digite um número válido (pelo menos 1 jogador).');
+    if (entrada.isEmpty) {
+      print('O nome não pode ficar vazio.');
     } else {
-      qtdJogadores = numero;
+      nome = entrada;
     }
   }
 
-  final jogadores = <Jogador>[];
-  for (var i = 1; i <= qtdJogadores; i++) {
-    String nome = '';
-    while (nome.isEmpty) {
-      stdout.write('Nome do jogador $i: ');
-      final entrada = stdin.readLineSync()?.trim() ?? '';
-      if (entrada.isEmpty) {
-        print('O nome não pode ficar vazio.');
-      } else {
-        nome = entrada;
+  final jogadorAtual = Jogador(nome, ehJogadorAtual: true);
+  final jogadores = <Jogador>[jogadorAtual];
+
+  final QuizService servico = FakeQuizService(falhasAntesDeResponder: 1);
+
+  print('\nSala aberta. Esperando os outros jogadores...');
+  var totalNaSala = 1;
+  await for (final eventoSala in servico.jogadoresEntrando()) {
+    if (eventoSala.startsWith('-')) {
+      final nomeSaiu = eventoSala.substring(1);
+      if (totalNaSala > 1) {
+        totalNaSala--;
       }
+      print('$nomeSaiu saiu ($totalNaSala na sala)');
+    } else {
+      totalNaSala++;
+      print('$eventoSala entrou ($totalNaSala na sala)');
     }
-    jogadores.add(Jogador(nome));
   }
 
-  // 2. Filtro por dificuldade usando where
+  const maxTentativas = 3;
+  List<Pergunta>? todasPerguntas;
+  List<Jogador>? jogadoresRanking;
+  var tempoSucessoSegundos = 0;
+
+  for (var tentativa = 1; tentativa <= maxTentativas; tentativa++) {
+    print('Carregando perguntas e ranking... (tentativa $tentativa)');
+    final cronometro = Stopwatch()..start();
+
+    try {
+      final perguntasFuture = servico.buscarPerguntas();
+      final rankingFuture = servico.buscarRanking();
+      await Future.wait<void>([perguntasFuture, rankingFuture]);
+      cronometro.stop();
+      tempoSucessoSegundos = cronometro.elapsed.inSeconds;
+      todasPerguntas = await perguntasFuture;
+      jogadoresRanking = await rankingFuture;
+      break;
+    } on ServidorIndisponivelException catch (e) {
+      cronometro.stop();
+      print('Erro: ${e.mensagem}');
+    }
+  }
+
+  if (todasPerguntas == null || jogadoresRanking == null) {
+    print(
+      'Não foi possível carregar os dados após $maxTentativas tentativas. Encerrando...',
+    );
+    return;
+  }
+
+  print('Carregado em $tempoSucessoSegundos segundos.');
+
   List<Pergunta> perguntasFiltradas = [];
   while (perguntasFiltradas.isEmpty) {
     print('\nEscolha a dificuldade:');
@@ -98,12 +98,10 @@ void main() {
     }
   }
 
-  // 3. Embaralhar alternativas de cada pergunta
   for (final pergunta in perguntasFiltradas) {
     pergunta.embaralhar();
   }
 
-  // 4. Escolha da implementação de Placar
   Placar? placarEscolhido;
   while (placarEscolhido == null) {
     print('\nEscolha o estilo do placar:');
@@ -128,4 +126,18 @@ void main() {
   );
 
   partida.iniciar();
+
+  final ranking = <Jogador>[
+    jogadorAtual,
+    ...jogadoresRanking,
+  ];
+
+  ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
+
+  print('\n=== Ranking ===');
+  for (var i = 0; i < ranking.length; i++) {
+    final item = ranking[i];
+    final marcador = item.ehJogadorAtual ? '  ← você' : '';
+    print('${i + 1}º ${item.nome}: ${item.pontos} pts$marcador');
+  }
 }
