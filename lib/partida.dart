@@ -51,6 +51,7 @@ class Partida {
 
   void iniciar() {
     const letras = ['A', 'B', 'C', 'D'];
+    const limiteSegundos = 15;
 
     print('\nVamos começar o Quizzada!');
 
@@ -67,6 +68,8 @@ class Partida {
       }
 
       final escolhas = <int>[];
+      final estourouTempo = <bool>[];
+      final cronometroQuestao = Stopwatch()..start();
 
       for (final jogador in jogadores) {
         int? indiceEscolhido;
@@ -81,16 +84,25 @@ class Partida {
           }
         }
         escolhas.add(indiceEscolhido);
+        estourouTempo.add(cronometroQuestao.elapsed.inSeconds > limiteSegundos);
       }
+
+      cronometroQuestao.stop();
 
       for (var k = 0; k < jogadores.length; k++) {
         final jogador = jogadores[k];
         if (escolhas[k] == pergunta.respostaCorreta) {
-          jogador.pontos += pergunta.dificuldade.pontos;
-          jogador.acertos++;
-          print(
-            '${jogador.nome}: Acertou! +${pergunta.dificuldade.pontos} pontos.',
-          );
+          if (estourouTempo[k]) {
+            print(
+              '${jogador.nome}: Acertou, mas demorou mais de ${limiteSegundos}s! 0 pontos.',
+            );
+          } else {
+            jogador.pontos += pergunta.dificuldade.pontos;
+            jogador.acertos++;
+            print(
+              '${jogador.nome}: Acertou! +${pergunta.dificuldade.pontos} pontos.',
+            );
+          }
         } else {
           print('${jogador.nome}: Errou!');
         }
